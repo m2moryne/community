@@ -225,10 +225,10 @@ export default function TopicPage() {
               <div className="flex flex-wrap items-center justify-between gap-4 border border-line p-6">
                 <p className="max-w-md">
                   <span className="block font-medium">Want to reply?</span>
-                  <span className="text-sm text-muted">Sign in with your Oryne account. Reading stays open to everyone.</span>
+                  <span className="text-sm text-muted">Log in with your Oryne account. Reading stays open to everyone.</span>
                 </p>
                 <Button variant="accent" onClick={auth.openSignIn}>
-                  Sign in to reply
+                  Log in to reply
                 </Button>
               </div>
             )}

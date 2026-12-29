@@ -17,6 +17,8 @@ type ButtonProps = {
   type?: 'button' | 'submit'
   onClick?: () => void
   disabled?: boolean
+  /** Rounded ends. Only the Log in button uses it; every other button here has sharp corners. */
+  pill?: boolean
   className?: string
 }
 
@@ -46,12 +48,14 @@ export function Button({
   type = 'button',
   onClick,
   disabled,
+  pill,
   className,
 }: ButtonProps) {
   const classes = cn(
-    'group inline-flex shrink-0 items-center justify-center gap-3 rounded-full border font-semibold tracking-[-0.005em] whitespace-nowrap transition-colors duration-300 ease-quiet disabled:pointer-events-none disabled:opacity-45',
+    'group inline-flex shrink-0 items-center justify-center gap-3 border font-semibold tracking-[-0.005em] whitespace-nowrap transition-colors duration-300 ease-quiet disabled:pointer-events-none disabled:opacity-45',
     variants[variant],
     sizes[size],
+    pill && 'rounded-full',
     className,
   )
 

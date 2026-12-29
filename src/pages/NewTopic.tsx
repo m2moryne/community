@@ -25,11 +25,11 @@ export default function NewTopic() {
     return (
       <div>
         <div className="py-8">
-          <h1 className="type-statement max-w-[16ch]">Sign in to start a topic.</h1>
-          <p className="type-lede mt-6 max-w-lg text-muted">Anyone can read. To post, sign in with your Oryne account.</p>
+          <h1 className="type-statement max-w-[16ch]">Log in to start a topic.</h1>
+          <p className="type-lede mt-6 max-w-lg text-muted">Anyone can read. To post, log in with your Oryne account.</p>
           <div className="mt-8">
-            <Button variant="accent" onClick={auth.openSignIn}>
-              Sign in
+            <Button variant="accent" onClick={() => auth.openSignIn()}>
+              Log in
             </Button>
           </div>
         </div>
