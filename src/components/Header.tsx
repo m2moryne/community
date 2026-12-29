@@ -21,7 +21,7 @@ function Account() {
 
   if (!auth.me) {
     return (
-      <Button variant="accent" size="sm" pill onClick={() => auth.openSignIn()}>
+      <Button variant="accent" size="sm" onClick={() => auth.openSignIn()}>
         Log in
       </Button>
     )
