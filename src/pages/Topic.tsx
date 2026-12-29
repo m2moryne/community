@@ -5,9 +5,9 @@ import { Avatar } from '../components/Avatar'
 import { Body } from '../components/Body'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
-import { Container } from '../components/Section'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { api, type Category, type Reply, type Topic } from '../lib/api'
+import { api, type Reply, type Topic } from '../lib/api'
+import { CategoryTag, useCategories } from '../lib/categories'
 import { useAuth } from '../lib/auth'
 import { ago } from '../lib/time'
 
@@ -21,7 +21,7 @@ export default function TopicPage() {
   const auth = useAuth()
   const navigate = useNavigate()
   const [data, setData] = useState<Loaded | null>(null)
-  const [categories, setCategories] = useState<Category[]>([])
+  const categories = useCategories()
   const [missing, setMissing] = useState(false)
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
@@ -41,7 +41,15 @@ export default function TopicPage() {
 
   useEffect(() => {
     void load()
-    api<{ categories: Category[] }>('/v1/community/categories').then((result) => setCategories(result.categories)).catch(() => undefined)
+    // Count the visit once per browser tab.
+    try {
+      if (!sessionStorage.getItem(`viewed:${id}`)) {
+        sessionStorage.setItem(`viewed:${id}`, '1')
+        void api(`/v1/community/topics/${id}/view`, { method: 'POST', body: {} }).catch(() => undefined)
+      }
+    } catch {
+      // Storage blocked: the view just isn't counted.
+    }
   }, [load])
 
   usePageMeta({
@@ -101,15 +109,13 @@ export default function TopicPage() {
 
   if (!data) {
     return (
-      <div className="tone-white pt-(--nav-h)">
-        <Container className="py-20 text-muted">{problem ?? 'Loading…'}</Container>
-      </div>
+      <p className="py-10 text-muted">{problem ?? 'Loading…'}</p>
     )
   }
 
   const { topic, replies } = data
   const canRemoveTopic = data.mine || auth.me?.moderator
-  const categoryName = categories.find((entry) => entry.id === topic.category)?.name ?? topic.category
+  const own = categories.find((entry) => entry.id === topic.category)
 
   const flag = (kind: 'topic' | 'reply', target: string) =>
     auth.me ? (
@@ -119,19 +125,16 @@ export default function TopicPage() {
     ) : null
 
   return (
-    <div className="tone-white pt-(--nav-h)">
-      <Container className="pb-24 pt-10 md:pt-14">
-        <div className="mx-auto max-w-3xl">
-          <p className="text-sm text-muted">
-            <Link to="/" className="underline underline-offset-4">
-              Community
+    <div>
+      <div>
+        <div className="max-w-3xl">
+          <p className="flex flex-wrap items-center gap-x-3 text-sm">
+            <Link to={`/c/${topic.category}`} className="hover:underline hover:underline-offset-4">
+              <CategoryTag category={own} />
             </Link>
-            <span className="mx-2">/</span>
-            <Link to={`/c/${topic.category}`} className="underline underline-offset-4">
-              {categoryName}
-            </Link>
+            <span className="text-muted">{topic.views} {topic.views === 1 ? 'view' : 'views'}</span>
           </p>
-          <h1 className="mt-5 flex items-start gap-3 text-3xl tracking-[-0.03em] md:text-4xl">
+          <h1 className="mt-3 flex items-start gap-3 text-3xl tracking-[-0.03em] md:text-4xl">
             {topic.pinned && <Icon icon={Pin} size={20} className="mt-2.5 shrink-0 text-muted" />}
             {topic.locked && <Icon icon={Lock} size={20} className="mt-2.5 shrink-0 text-muted" />}
             {topic.title}
@@ -231,7 +234,7 @@ export default function TopicPage() {
             )}
           </div>
         </div>
-      </Container>
+      </div>
     </div>
   )
 }

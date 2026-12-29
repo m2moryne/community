@@ -31,7 +31,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 }
 
 export type Person = { name: string; avatar: string | null; staff: boolean }
-export type Category = { id: string; name: string; text: string; staffOnly: boolean }
+export type Category = { id: string; name: string; text: string; staffOnly: boolean; color: string; topics?: number }
 export type TopicSummary = {
   id: string
   category: string
@@ -40,6 +40,9 @@ export type TopicSummary = {
   createdAt: number
   lastActivity: number
   replies: number
+  views: number
+  excerpt: string
+  posters: Array<{ name: string; avatar: string | null }>
   pinned: boolean
   locked: boolean
   removed: boolean

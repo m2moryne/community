@@ -1,4 +1,3 @@
-import { Container } from '../components/Section'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 const rules: Array<[string, string]> = [
@@ -13,10 +12,10 @@ const rules: Array<[string, string]> = [
 export default function Guidelines() {
   usePageMeta({ title: 'Community guidelines | Oryne community', description: 'How we treat each other in the Oryne community.', path: '/guidelines' })
   return (
-    <div className="tone-white pt-(--nav-h)">
-      <Container className="pb-24 pt-12 md:pt-16">
-        <div className="mx-auto max-w-3xl">
-          <h1 className="type-statement">Community guidelines</h1>
+    <div>
+      <div>
+        <div className="max-w-3xl">
+          <h1 className="text-3xl tracking-[-0.03em]">Community guidelines</h1>
           <p className="type-lede mt-6 text-muted">A short list. The point is a place where builders get answers.</p>
           <ol className="mt-12 divide-y divide-line border-y border-line">
             {rules.map(([title, text], index) => (
@@ -33,7 +32,7 @@ export default function Guidelines() {
             Found a security problem in Oryne itself? Don’t post it here. Follow the disclosure steps at pay.oryne.org/security/disclosure.
           </p>
         </div>
-      </Container>
+      </div>
     </div>
   )
 }

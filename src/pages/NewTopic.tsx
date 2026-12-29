@@ -1,9 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '../components/Button'
-import { Container } from '../components/Section'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { api, type Category } from '../lib/api'
+import { api } from '../lib/api'
+import { useCategories } from '../lib/categories'
 import { useAuth } from '../lib/auth'
 
 const field = 'mt-2 block w-full border border-line bg-transparent p-3.5 text-base outline-none transition-colors hover:border-charcoal/60 focus:border-orange-deep'
@@ -14,21 +14,17 @@ export default function NewTopic() {
   const auth = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [categories, setCategories] = useState<Category[]>([])
+  const categories = useCategories()
   const [category, setCategory] = useState(params.get('category') ?? 'help')
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
 
-  useEffect(() => {
-    api<{ categories: Category[] }>('/v1/community/categories').then((data) => setCategories(data.categories)).catch(() => undefined)
-  }, [])
-
   if (auth.ready && !auth.me) {
     return (
-      <div className="tone-white pt-(--nav-h)">
-        <Container className="py-24">
+      <div>
+        <div className="py-8">
           <h1 className="type-statement max-w-[16ch]">Sign in to start a topic.</h1>
           <p className="type-lede mt-6 max-w-lg text-muted">Anyone can read. To post, sign in with your Oryne account.</p>
           <div className="mt-8">
@@ -36,7 +32,7 @@ export default function NewTopic() {
               Sign in
             </Button>
           </div>
-        </Container>
+        </div>
       </div>
     )
   }
@@ -61,9 +57,9 @@ export default function NewTopic() {
   if (!auth.token) return <Navigate to="/" replace />
 
   return (
-    <div className="tone-white pt-(--nav-h)">
-      <Container className="pb-24 pt-12 md:pt-16">
-        <form onSubmit={submit} className="mx-auto max-w-3xl">
+    <div>
+      <div>
+        <form onSubmit={submit} className="max-w-3xl">
           <h1 className="type-statement">New topic</h1>
           <div className="mt-10 space-y-6">
             <div>
@@ -101,7 +97,7 @@ export default function NewTopic() {
           </div>
           {problem && <p role="alert" className="mt-4 text-sm text-burgundy">{problem}</p>}
         </form>
-      </Container>
+      </div>
     </div>
   )
 }
