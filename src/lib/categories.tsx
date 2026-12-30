@@ -4,6 +4,7 @@ import { api, type Category } from './api'
 /** What the API returns, so the sidebar and the list can draw categories before it answers. */
 const FALLBACK: Category[] = [
   { id: 'announcements', name: 'Announcements', text: 'News from the Oryne team', staffOnly: true, color: '#fc771f' },
+  { id: 'bounties', name: 'Bounties', text: 'Small paid challenges. The team posts them, you reply with your entry', staffOnly: true, color: '#0576fe' },
   { id: 'help', name: 'Help', text: 'Stuck? Ask here', staffOnly: false, color: '#43305a' },
   { id: 'show', name: 'Show and tell', text: 'What you built with Oryne', staffOnly: false, color: '#1f7a4d' },
   { id: 'ideas', name: 'Ideas and feedback', text: 'What should we build or change?', staffOnly: false, color: '#b8aea1' },

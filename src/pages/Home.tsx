@@ -2,6 +2,7 @@ import { ChevronRight, Pin } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
+import { BountyIntro, BountyList } from '../components/Bounty'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { Loader } from '../components/Loader'
@@ -71,6 +72,10 @@ export default function Home() {
     setPage(next)
   }
 
+  const bounties = category === 'bounties'
+  // Only the team starts topics in some categories, so others don't get a button that can't work.
+  const canStart = !active?.staffOnly || !!auth.me?.moderator
+
   const base = category ? `/c/${category}` : '/'
   const tab = (to: string, label: string, current: boolean) => (
     <Link
@@ -124,15 +129,17 @@ export default function Home() {
           {tab('/categories', 'Categories', false)}
         </nav>
 
-        <div className="mb-2.5 ml-auto">
-          <Button
-            variant="accent"
-            size="sm"
-            onClick={() => (auth.me ? navigate(`/new${category ? `?category=${category}` : ''}`) : auth.openSignIn())}
-          >
-            New topic
-          </Button>
-        </div>
+        {canStart && (
+          <div className="mb-2.5 ml-auto">
+            <Button
+              variant="accent"
+              size="sm"
+              onClick={() => (auth.me ? navigate(`/new${category ? `?category=${category}` : ''}`) : auth.openSignIn())}
+            >
+              {bounties ? 'New bounty' : 'New topic'}
+            </Button>
+          </div>
+        )}
       </div>
 
       {query && (
@@ -144,7 +151,9 @@ export default function Home() {
         </p>
       )}
 
-      <div className="mt-4 hidden grid-cols-[minmax(0,1fr)_auto_4.5rem_4.5rem_4.5rem] items-end gap-x-4 px-2 pb-2 text-sm text-muted md:grid">
+      {bounties && <BountyIntro />}
+
+      <div className={cn('mt-4 hidden grid-cols-[minmax(0,1fr)_auto_4.5rem_4.5rem_4.5rem] items-end gap-x-4 px-2 pb-2 text-sm text-muted', !bounties && 'md:grid')}>
         <span>Topic</span>
         <span className="w-32" />
         <span className="text-center">Replies</span>
@@ -158,11 +167,12 @@ export default function Home() {
         {topics?.length === 0 && (
           <div className="py-16">
             <p className="text-xl tracking-[-0.01em]">{query ? 'Nothing matches that.' : 'Nothing here yet.'}</p>
-            {!query && <p className="mt-2 text-muted">Start the first conversation.</p>}
+            {!query && <p className="mt-2 text-muted">{canStart ? 'Start the first conversation.' : 'The team posts here. Check back soon.'}</p>}
           </div>
         )}
+        {bounties && !!topics?.length && <BountyList topics={topics} />}
         <ul className="divide-y divide-line">
-          {topics?.map((topic) => {
+          {!bounties && topics?.map((topic) => {
             const own = categories.find((entry) => entry.id === topic.category)
             return (
               <li key={topic.id}>
@@ -177,6 +187,7 @@ export default function Home() {
                     </p>
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <CategoryTag category={own} />
+                      {topic.bounty && <span className="text-sm font-medium">{topic.bounty.reward}</span>}
                       {topic.author.staff && <TeamBadge />}
                     </p>
                     {topic.pinned && topic.excerpt && (

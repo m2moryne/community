@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Body } from '../components/Body'
+import { BountyPanel, ENTRY_FORM, isClosed } from '../components/Bounty'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { Loader } from '../components/Loader'
@@ -116,6 +117,8 @@ export default function TopicPage() {
   const { topic, replies } = data
   const canRemoveTopic = data.mine || auth.me?.moderator
   const own = categories.find((entry) => entry.id === topic.category)
+  const bounty = topic.bounty ?? null
+  const closed = bounty ? isClosed(bounty, topic.locked) : topic.locked
 
   const flag = (kind: 'topic' | 'reply', target: string) =>
     auth.me ? (
@@ -140,7 +143,9 @@ export default function TopicPage() {
             {topic.title}
           </h1>
 
-          <article className="mt-8 border-t border-line pt-6">
+          {bounty && <BountyPanel bounty={bounty} locked={topic.locked} />}
+
+          <article className={bounty ? 'mt-8' : 'mt-8 border-t border-line pt-6'}>
             <Byline person={topic.author} at={topic.createdAt} />
             <div className="mt-5">
               <Body text={topic.body} />
@@ -206,16 +211,23 @@ export default function TopicPage() {
           {thanks && <p role="status" className="mt-6 text-sm text-muted">Thank you. A moderator will take a look.</p>}
 
           <div className="mt-10">
-            {topic.locked && !auth.me?.moderator ? (
-              <p className="border border-line p-5 text-muted">This topic is closed to new replies.</p>
+            {closed && !auth.me?.moderator ? (
+              <p className="border border-line p-5 text-muted">{bounty ? 'This bounty has closed. No more entries.' : 'This topic is closed to new replies.'}</p>
             ) : auth.me ? (
               <form onSubmit={send}>
-                <label htmlFor="reply" className="text-sm font-medium">
-                  Your reply
-                </label>
-                <textarea id="reply" required rows={5} maxLength={5000} value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Be specific. Use ``` around code." className={`${area} mt-3`} />
+                <div className="flex items-baseline justify-between gap-4">
+                  <label htmlFor="reply" className="text-sm font-medium">
+                    {bounty ? 'Your entry, or a question' : 'Your reply'}
+                  </label>
+                  {bounty && !reply && (
+                    <button type="button" onClick={() => setReply(ENTRY_FORM)} className="text-sm underline underline-offset-4">
+                      Use the entry form
+                    </button>
+                  )}
+                </div>
+                <textarea id="reply" required rows={bounty ? 10 : 5} maxLength={5000} value={reply} onChange={(event) => setReply(event.target.value)} placeholder="Be specific. Use ``` around code." className={`${area} mt-3`} />
                 <div className="mt-3 flex items-center gap-4">
-                  <Button type="submit" variant="accent" disabled={busy || !reply.trim()}>
+                  <Button type="submit" variant="accent" disabled={busy || !reply.trim() || (!!bounty && reply.trim() === ENTRY_FORM.trim())}>
                     {busy ? 'Posting…' : 'Post reply'}
                   </Button>
                   {problem && <p role="alert" className="text-sm text-burgundy">{problem}</p>}
@@ -224,11 +236,11 @@ export default function TopicPage() {
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-4 border border-line p-6">
                 <p className="max-w-md">
-                  <span className="block font-medium">Want to reply?</span>
+                  <span className="block font-medium">{bounty ? 'Want to enter?' : 'Want to reply?'}</span>
                   <span className="text-sm text-muted">Log in with your Oryne account. Reading stays open to everyone.</span>
                 </p>
                 <Button variant="accent" onClick={auth.openSignIn}>
-                  Log in to reply
+                  {bounty ? 'Log in to enter' : 'Log in to reply'}
                 </Button>
               </div>
             )}

@@ -32,6 +32,8 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 
 export type Person = { name: string; avatar: string | null; staff: boolean }
 export type Category = { id: string; name: string; text: string; staffOnly: boolean; color: string; topics?: number }
+/** `rules` comes with the topic itself, not in lists. */
+export type Bounty = { reward: string; winners: number; closesAt: number; rules?: string }
 export type TopicSummary = {
   id: string
   category: string
@@ -46,6 +48,8 @@ export type TopicSummary = {
   pinned: boolean
   locked: boolean
   removed: boolean
+  /** Missing on older API builds. */
+  bounty?: Bounty | null
 }
 export type Topic = TopicSummary & { body: string }
 export type Reply = { id: string; body: string; author: Person; createdAt: number; removed: boolean; mine: boolean }
