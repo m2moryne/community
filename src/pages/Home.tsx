@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
+import { Loader } from '../components/Loader'
 import { TeamBadge } from '../components/TeamBadge'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { api, type TopicSummary } from '../lib/api'
@@ -153,7 +154,7 @@ export default function Home() {
 
       <div className="border-t border-line">
         {problem && <p className="py-8 text-burgundy">{problem}</p>}
-        {!problem && topics === null && <p className="py-8 text-muted">Loading…</p>}
+        {!problem && topics === null && <Loader />}
         {topics?.length === 0 && (
           <div className="py-16">
             <p className="text-xl tracking-[-0.01em]">{query ? 'Nothing matches that.' : 'Nothing here yet.'}</p>

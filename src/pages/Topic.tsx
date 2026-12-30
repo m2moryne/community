@@ -5,6 +5,7 @@ import { Avatar } from '../components/Avatar'
 import { Body } from '../components/Body'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
+import { Loader } from '../components/Loader'
 import { TeamBadge } from '../components/TeamBadge'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { api, type Reply, type Topic } from '../lib/api'
@@ -109,9 +110,7 @@ export default function TopicPage() {
   }
 
   if (!data) {
-    return (
-      <p className="py-10 text-muted">{problem ?? 'Loading…'}</p>
-    )
+    return problem ? <p className="py-10 text-muted">{problem}</p> : <Loader />
   }
 
   const { topic, replies } = data
