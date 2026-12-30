@@ -1,3 +1,4 @@
+import { TeamBadge } from '../components/TeamBadge'
 import { usePageMeta } from '../hooks/usePageMeta'
 
 const rules: Array<[string, string]> = [
@@ -29,6 +30,9 @@ export default function Guidelines() {
             ))}
           </ol>
           <p className="mt-10 text-sm text-muted">
+            <TeamBadge className="mr-1.5" /> This badge next to a name means the person is on the Oryne team. Nobody on the team will ever ask for your secret keys.
+          </p>
+          <p className="mt-4 text-sm text-muted">
             Found a security problem in Oryne itself? Don’t post it here. Follow the disclosure steps at pay.oryne.org/security/disclosure.
           </p>
         </div>

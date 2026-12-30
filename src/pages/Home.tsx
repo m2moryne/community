@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
+import { TeamBadge } from '../components/TeamBadge'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { api, type TopicSummary } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -175,7 +176,7 @@ export default function Home() {
                     </p>
                     <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                       <CategoryTag category={own} />
-                      {topic.author.staff && <span className="border border-charcoal/30 px-1.5 text-[0.6875rem] uppercase tracking-[0.12em] text-muted">Oryne team</span>}
+                      {topic.author.staff && <TeamBadge />}
                     </p>
                     {topic.pinned && topic.excerpt && (
                       <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-muted">

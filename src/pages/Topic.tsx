@@ -5,6 +5,7 @@ import { Avatar } from '../components/Avatar'
 import { Body } from '../components/Body'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
+import { TeamBadge } from '../components/TeamBadge'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { api, type Reply, type Topic } from '../lib/api'
 import { CategoryTag, useCategories } from '../lib/categories'
@@ -245,7 +246,7 @@ function Byline({ person, at }: { person: Topic['author']; at: number }) {
       <Avatar name={person.name} src={person.avatar} />
       <span className="text-sm">
         <span className="font-medium">{person.name}</span>
-        {person.staff && <span className="ml-2 border border-charcoal/30 px-1.5 text-[0.6875rem] uppercase tracking-[0.12em]">Oryne team</span>}
+        {person.staff && <TeamBadge className="ml-1.5" />}
         <span className="ml-3 text-muted">{ago(at)}</span>
       </span>
     </p>
